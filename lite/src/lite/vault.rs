@@ -6,9 +6,8 @@ use sha2;
 use std::fs::File;
 use std::os::unix::fs::FileExt;
 
-use crate::lite::vaultmetadata::{VaultInfo, VaultOpenMode};
-
 use super::vaulterror::VaultError;
+use super::vaultmetadata::{VaultInfo, VaultOpenMode};
 
 type Key64 = [u8; 64];
 
