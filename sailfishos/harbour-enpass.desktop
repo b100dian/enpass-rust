@@ -1,0 +1,15 @@
+[Desktop Entry]
+Encoding=UTF-8
+Version=1.0
+Type=Application
+Name=Enpass
+X-Nemo-Application-Type=qtquick2
+X-Nemo-Single-Instance=yes
+Exec=harbour-enpass
+Icon=harbour-enpass
+X-Desktop-File-Install-Version=0.20
+
+[X-Sailjail]
+Permissions=Internet;Pictures;UserDirs;MediaIndexing
+OrganizationName=net.grecescu
+ApplicationName=harbour-enpass

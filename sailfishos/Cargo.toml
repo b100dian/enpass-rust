@@ -1,0 +1,47 @@
+[package]
+name = "harbour-enpass"
+description = "List items in your Enpass database"
+authors = ["Vlad G. <enpass@grecescu.net>"]
+version = "0.0.1"
+edition = "2021"
+
+[dependencies]
+enpass = { path = "../lite" }
+
+dirs = "5.0"
+
+futures = "0.3"
+tokio = { version = "1", features = [
+    "rt",
+    "macros",
+    "io-util",
+    "net",
+    "sync",
+    "fs",
+] }
+
+anyhow = "1.0"
+
+reqwest = { version = "0.12" }
+
+flexi_logger = "0.28.5"
+log = "0.4.22"
+
+qmetaobject = { version = "0.2.0" }
+qttypes = { version = "0.2.0" }
+qmeta-async = { git = "https://gitlab.com/rubdos/qmeta-async.git" }
+sailors = { git = "https://gitlab.com/whisperfish/sailo-rs.git", optional = true }
+
+[features]
+sailfishos = ["dep:sailors"]
+
+[patch.crates-io]
+qmetaobject = { git = "https://github.com/rubdos/qmetaobject-rs.git", branch = "from-qvariantmap" }
+qttypes = { git = "https://github.com/rubdos/qmetaobject-rs.git", branch = "from-qvariantmap" }
+
+
+[profile.release]
+opt-level = 'z'   # Optimize for size
+lto = true        # Enable link-time optimization
+codegen-units = 1 # Reduce number of codegen units to increase optimizations
+strip = true      # Strip symbols from binary*

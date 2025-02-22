@@ -4,4 +4,5 @@
 rpm/vendor.tar.xz
 sfos/
 vendor/
-
+upstream/
+build-harbour-enpass*/
