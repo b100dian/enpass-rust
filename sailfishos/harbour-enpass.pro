@@ -16,6 +16,7 @@ CONFIG += sailfishapp_qml
 
 DISTFILES += qml/harbour-enpass.qml \
     qml/cover/CoverPage.qml \
+    qml/delegates/VaultItem.qml \
     qml/pages/VaultOverviewPage.qml \
     src/*.rs \
     Cargo.toml \
@@ -27,4 +28,4 @@ SAILFISHAPP_ICONS = 512x512
 
 # to disable building translations every time, comment out the
 # following CONFIG line
-#CONFIG += sailfishapp_i18n
+CONFIG += sailfishapp_i18n

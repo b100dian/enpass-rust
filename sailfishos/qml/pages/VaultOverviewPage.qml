@@ -20,7 +20,7 @@ Page {
 
         header: PageHeader {
             //: Vault overview page: header
-            //% "Cameras"
+            //% "Vaults"
             title: qsTrId("overview-header")
         }
 
@@ -31,7 +31,7 @@ Page {
 			//% "No vaults found."
 			text: qsTrId("no-vaults")
 			//: Vault overview page: no vaults hint
-			//% "Select 'Send to Smartphone' on your camera to connect.  Use the trash can icon to view the WiFi password."
+            //% "Select 'Add vault' from the top menu."
 			hintText: qsTrId("no-vaults-hint")
 		}
 

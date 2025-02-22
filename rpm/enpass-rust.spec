@@ -11,6 +11,7 @@ Requires:   sqlcipher
 BuildRequires:  sqlcipher-devel
 BuildRequires:  rust >= 1.75
 BuildRequires:  cargo >= 1.75
+# todo fix this ending up requiring libstd-c007fe971ec9fa45.so on i486:
 BuildRequires:  rust-std-static
 BuildRequires:  sqlite-devel
 

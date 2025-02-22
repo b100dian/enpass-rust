@@ -39,9 +39,3 @@ sailfishos = ["dep:sailors"]
 qmetaobject = { git = "https://github.com/rubdos/qmetaobject-rs.git", branch = "from-qvariantmap" }
 qttypes = { git = "https://github.com/rubdos/qmetaobject-rs.git", branch = "from-qvariantmap" }
 
-
-[profile.release]
-opt-level = 'z'   # Optimize for size
-lto = true        # Enable link-time optimization
-codegen-units = 1 # Reduce number of codegen units to increase optimizations
-strip = true      # Strip symbols from binary*
