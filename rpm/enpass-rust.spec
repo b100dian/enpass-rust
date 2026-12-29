@@ -45,6 +45,14 @@ cat > %{cargo_home}/config <<EOF
 [source.crates-io]
 replace-with = "vendored-sources"
 
+[source."git+https://gitlab.com/rubdos/qmeta-async.git"]
+git = "https://gitlab.com/rubdos/qmeta-async.git"
+replace-with = "vendored-sources"
+
+[source."git+https://gitlab.com/whisperfish/sailo-rs.git"]
+git = "https://gitlab.com/whisperfish/sailo-rs.git"
+replace-with = "vendored-sources"
+
 [source.vendored-sources]
 directory = "vendor"
 EOF
