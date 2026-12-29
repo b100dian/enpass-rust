@@ -2,16 +2,19 @@ use qmetaobject::prelude::*;
 #[cfg(feature = "sailfishos")]
 use sailors::sailfishapp::QmlApp;
 
+mod session;
 mod vaults;
 
 pub struct App {
     vaults: QObjectBox<vaults::VaultModel>,
+    session: QObjectBox<session::Session>,
 }
 
 impl Default for App {
     fn default() -> App {
         App {
             vaults: QObjectBox::new(vaults::VaultModel::default()),
+            session: QObjectBox::new(session::Session::default()),
         }
     }
 }
@@ -60,6 +63,7 @@ fn main() -> anyhow::Result<()> {
         app.set_source(QmlApp::path_to("qml/harbour-enpass.qml".into()));
 
         app.set_object_property("vaults".into(), state.vaults.pinned());
+        app.set_object_property("session".into(), state.session.pinned());
         app.show_full_screen();
 
         qmeta_async::run(|| {

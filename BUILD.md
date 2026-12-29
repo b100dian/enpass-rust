@@ -5,11 +5,11 @@
 | Path | What it is | Output |
 |------|------------|--------|
 | `src/bin/enpass-rust.rs` | Command-line client | `enpass-rust` |
-| `lite/` | The `enpass` library: opens and decrypts vaults. Used by both the CLI and the GUI | `libenpass.so`, rlib |
+| `lite/` | The `enpass` library: opens and decrypts vaults. Linked statically into both the CLI and the GUI | rlib |
 | `rpm/memvfs.c` | SQLite's in-memory VFS extension, plain C | `libmemvfs.so` |
-| `rpm/enpass-rust.spec` | Sailfish OS package: CLI + `libenpass.so` + `libmemvfs.so` | `enpass-rust-*.rpm` |
+| `rpm/enpass-rust.spec` | Sailfish OS package: CLI + `libmemvfs.so` | `enpass-rust-*.rpm` |
 | `sailfishos/` | Silica GUI: Rust in `src/`, QML in `qml/` | `harbour-enpass` |
-| `sailfishos/rpm/harbour-enpass.spec` | Sailfish OS package for the GUI | `harbour-enpass-*.rpm` |
+| `sailfishos/rpm/harbour-enpass.spec` | Sailfish OS package for the GUI. Requires `enpass-rust`, for `libmemvfs.so` | `harbour-enpass-*.rpm` |
 | `.github/workflows/ci.yml` | On a tag, attaches `vendor-<tag>.tar.xz` to the GitHub release | crates for offline (OBS) builds |
 
 The root `Cargo.toml` is a workspace containing the CLI and `sailfishos/`.

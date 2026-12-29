@@ -13,8 +13,8 @@ pub struct VaultCommand {
 }
 
 pub struct ListItem {
-    id: i32,
-    title: String,
+    pub id: i32,
+    pub title: String,
 }
 
 pub struct Password {
@@ -132,10 +132,10 @@ impl VaultCommand {
         }
     }
 
-    pub fn dump(self, id: &u32) -> Result<Vec<KeyValue>, VaultError> {
+    pub fn dump(&self, id: &u32) -> Result<Vec<KeyValue>, VaultError> {
         let item = self.item_details(id)?;
         let mut stmt = self.connection.prepare(
-            "select type, value from itemfield where item_uuid = (?1) order by \"order\" asc",
+            "select type, value from itemfield where item_uuid = (?1) order by orde asc",
         )?;
         let results = stmt.query_map([&item.uuid], |row: &Row| -> Result<KeyValue> {
             Ok(KeyValue {
@@ -146,7 +146,7 @@ impl VaultCommand {
 
         let dump = results?
             .map(|row| -> Result<KeyValue, VaultError> {
-                let field = row.unwrap();
+                let field = row?;
                 Ok(KeyValue {
                     key: field.key.clone(),
                     value: match field.key.as_str() {
@@ -156,28 +156,28 @@ impl VaultCommand {
                                 VaultCommand::decrypt_password(field.value, &item.uuid, &item.key)?
                             }
                         },
-                        "totp" => {
-                            let totp_key = base32::decode(
-                                base32::Alphabet::Rfc4648Lower { padding: false },
-                                &field.value,
-                            );
-                            match totp_key {
-                                Some(key) => {
-                                    let totp = TotpGenerator::new().build();
-                                    format!("{} => {}", field.value, totp.get_code(&key))
+                        "totp" => match field.value.as_str() {
+                            "" => "".to_string(),
+                            _ => {
+                                let totp_key = base32::decode(
+                                    base32::Alphabet::Rfc4648Lower { padding: false },
+                                    &field.value,
+                                );
+                                match totp_key {
+                                    Some(key) => {
+                                        let totp = TotpGenerator::new().build();
+                                        format!("{} => {}", field.value, totp.get_code(&key))
+                                    }
+                                    None => field.value,
                                 }
-                                None => field.value,
                             }
-                        }
+                        },
                         _ => field.value,
                     },
                 })
             })
-            .filter(|row| match row {
-                Ok(field) => !field.value.is_empty(),
-                _ => false,
-            })
-            .map(|x| x.unwrap());
-        Ok(dump.collect())
+            // Drop empty fields, but keep errors so that collect() returns them.
+            .filter(|row| !matches!(row, Ok(field) if field.value.is_empty()));
+        dump.collect()
     }
 }

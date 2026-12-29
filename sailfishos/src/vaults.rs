@@ -18,7 +18,27 @@ impl VaultModel {
         self.vaults.is_empty()
     }
 
-    pub async fn refresh(_this: QObjectPinned<'_, Self>) -> anyhow::Result<()> {
+    fn add(&mut self, path: String) {
+        let row = self.vaults.len() as i32;
+        self.begin_insert_rows(row, row);
+        self.vaults.push(Vault {
+            name: "vault".into(),
+            description: path.clone(),
+            path,
+        });
+        self.end_insert_rows();
+    }
+
+    pub async fn refresh(this: QObjectPinned<'_, Self>) -> anyhow::Result<()> {
+        if !this.borrow().is_empty() {
+            return Ok(());
+        }
+        let path = dirs::home_dir()
+            .unwrap_or_default()
+            .join("Downloads/vault.enpassdbsync");
+        if path.exists() {
+            this.borrow_mut().add(path.display().to_string());
+        }
         Ok(())
     }
 }

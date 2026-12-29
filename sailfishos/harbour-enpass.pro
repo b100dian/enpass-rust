@@ -17,7 +17,9 @@ CONFIG += sailfishapp_qml
 DISTFILES += qml/harbour-enpass.qml \
     qml/cover/CoverPage.qml \
     qml/delegates/VaultItem.qml \
+    qml/pages/ItemPage.qml \
     qml/pages/VaultOverviewPage.qml \
+    qml/pages/VaultPage.qml \
     src/*.rs \
     Cargo.toml \
     Cargo.lock \

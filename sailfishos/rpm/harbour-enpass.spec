@@ -1,7 +1,6 @@
 Name:       harbour-enpass
 
 # >> macros
-%define __requires_exclude ^libFoo|libQt5Widgets.*$
 # << macros
 
 Summary:    Enpass
@@ -12,13 +11,13 @@ License:    GPL-3.0
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   openssl
+# for libmemvfs.so
+Requires:   enpass-rust
 BuildRequires:  openssl-devel
 BuildRequires:  sqlcipher-devel
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.3
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5Qml)
-#Todo fix this require when i486 deploy is fixed
-#BuildRequires:  enpass-rust
 BuildRequires:  rust >= 1.52.1+git1-1
 BuildRequires:  cargo >= 1.52.1+git1-1
 BuildRequires:  rust-std-static

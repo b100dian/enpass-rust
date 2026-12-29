@@ -50,6 +50,10 @@ impl Vault {
 
     fn load_memvfs(&self, conn: &Connection) -> Result<()> {
         unsafe {
+            // Once loaded it stays registered for the whole process and must not be loaded again.
+            if !rusqlite::ffi::sqlite3_vfs_find(b"memvfs\0".as_ptr().cast()).is_null() {
+                return Ok(());
+            }
             let _guard = LoadExtensionGuard::new(conn)?;
             conn.load_extension("libmemvfs", None)
         }
@@ -60,37 +64,31 @@ impl Vault {
         let hex_key = encode(&derived_key[0..32]);
         log::debug!("Using key {}", &hex_key);
 
-        let mut connection = Connection::open_with_flags(
-            &self.vault_info.path,
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-        )?;
-
-        match self.vault_info.open_method {
-            VaultOpenMode::Mmapped => match self.load_memvfs(&connection) {
-                Ok(_) => {
-                    drop(connection);
-                    let file = File::open(&self.vault_info.path).unwrap(); // TODO?
-                    self.mmap = Some(unsafe {
-                        MmapOptions::new().map(&file).unwrap() /*TODO?*/
-                    });
-                    let mmap = self.mmap.as_ref().unwrap();
-                    let path = format!(
-                        "file:mmaped?ptr={x:p}&sz={len}",
-                        x = unsafe { mmap.as_ptr().byte_offset(MMAPPED_DB_OFFSET as isize) },
-                        len = mmap.len() - MMAPPED_DB_OFFSET as usize
-                    );
-                    log::debug!("Using connection string {}", path);
-                    connection = Connection::open_with_flags(
-                        path,
-                        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-                    )?;
-                }
-                Err(_) => {
+        let connection = match self.vault_info.open_method {
+            VaultOpenMode::Direct => Connection::open_with_flags(
+                &self.vault_info.path,
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )?,
+            VaultOpenMode::Mmapped => {
+                // memvfs becomes the default VFS and can't open files by path, so load it from memory.
+                self.load_memvfs(&Connection::open_in_memory()?).map_err(|e| {
                     log::error!("Need memvfs.c extension. See https://sqlite.org/loadext.html#compiling_a_loadable_extension");
-                }
-            },
-            VaultOpenMode::Direct => { /* fallthrough */ }
-        }
+                    e
+                })?;
+                let file = File::open(&self.vault_info.path).unwrap(); // TODO?
+                self.mmap = Some(unsafe {
+                    MmapOptions::new().map(&file).unwrap() /*TODO?*/
+                });
+                let mmap = self.mmap.as_ref().unwrap();
+                let path = format!(
+                    "file:mmaped?ptr={x:p}&sz={len}",
+                    x = unsafe { mmap.as_ptr().byte_offset(MMAPPED_DB_OFFSET as isize) },
+                    len = mmap.len() - MMAPPED_DB_OFFSET as usize
+                );
+                log::debug!("Using connection string {}", path);
+                Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?
+            }
+        };
 
         let pragma_key = format!(r#"PRAGMA key = "x'{key}'";"#, key = hex_key);
         connection.execute_batch(&pragma_key)?;

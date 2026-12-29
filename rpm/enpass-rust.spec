@@ -122,7 +122,6 @@ mkdir -p %{buildroot}/%{_bindir}
 install %{BUILD_DIR}/%{SB2_TARGET}/release/%{name} %{buildroot}/%{_bindir}/%{name}
 mkdir -p %{buildroot}%{_libdir}
 install %{BUILD_DIR}/libmemvfs.so %{buildroot}%{_libdir}/libmemvfs.so
-install %{BUILD_DIR}/%{SB2_TARGET}/release/libenpass.so %{buildroot}%{_libdir}/libenpass.so
 
 %files
 %defattr(-,root,root,-)
@@ -130,4 +129,3 @@ install %{BUILD_DIR}/%{SB2_TARGET}/release/libenpass.so %{buildroot}%{_libdir}/l
 %defattr(0755,root,root,-)
 %{_bindir}/%{name}
 %{_libdir}/libmemvfs.so
-%{_libdir}/libenpass.so

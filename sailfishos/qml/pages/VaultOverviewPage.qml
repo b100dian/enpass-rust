@@ -20,19 +20,16 @@ Page {
 
         header: PageHeader {
             //: Vault overview page: header
-            //% "Vaults"
-            title: qsTrId("overview-header")
+            title: qsTr("Vaults")
         }
 
 
 		ViewPlaceholder {
 			enabled: vaultListView.count == 0
 			//: Vault overview page: no vaults
-			//% "No vaults found."
-			text: qsTrId("no-vaults")
+			text: qsTr("No vaults found.")
 			//: Vault overview page: no vaults hint
-            //% "Select 'Add vault' from the top menu."
-			hintText: qsTrId("no-vaults-hint")
+			hintText: qsTr("Put vault.enpassdbsync in Downloads.")
 		}
 
         delegate: VaultItem {
@@ -41,11 +38,9 @@ Page {
             height: Theme.itemSizeSmall
 
 			function openVaultPage() {
-			pageStack.push("VaultPage.qml", {
+			pageStack.push(Qt.resolvedUrl("VaultPage.qml"), {
 					'vaultId': vault.identifier,
 					'vaultName': vault.name,
-					'directory': '',
-					'directoryName': '',
 				})
 			}
 

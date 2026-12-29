@@ -1,4 +1,4 @@
-/target
+target/
 #SFOS build
 .cargo/
 rpm/vendor.tar.xz
@@ -6,3 +6,6 @@ sfos/
 vendor/
 upstream/
 build-harbour-enpass*/
+sailfishos/Makefile
+sailfishos/documentation.list
+sailfishos/*.user
