@@ -9,7 +9,8 @@
 | `rpm/memvfs.c` | SQLite's in-memory VFS extension, plain C | `libmemvfs.so` |
 | `rpm/enpass-rust.spec` | Sailfish OS package: CLI + `libmemvfs.so` | `enpass-rust-*.rpm` |
 | `sailfishos/` | Silica GUI: Rust in `src/`, QML in `qml/` | `harbour-enpass` |
-| `sailfishos/rpm/harbour-enpass.spec` | Sailfish OS package for the GUI. Requires `enpass-rust`, for `libmemvfs.so` | `harbour-enpass-*.rpm` |
+| `rpm/harbour-enpass.spec` | Sailfish OS package for the GUI. Requires `enpass-rust`, for `libmemvfs.so` | `harbour-enpass-*.rpm` |
+| `sailfishos/rpm/harbour-enpass.spec` | Symlink to the above. OBS only looks in the root `rpm/`, Qt Creator next to the `.pro` | |
 | `.github/workflows/ci.yml` | On a tag, attaches `vendor-<tag>.tar.xz` to the GitHub release | crates for offline (OBS) builds |
 
 The root `Cargo.toml` is a workspace containing the CLI and `sailfishos/`.
@@ -68,9 +69,11 @@ sfdk config target=SailfishOS-<version>-<arch>     # aarch64, armv7hl or i486
 Then build the CLI from the repository root, and the GUI from `sailfishos/`:
 
 ```sh
-sfdk build                         # enpass-rust
-(cd sailfishos && sfdk build)      # harbour-enpass
+sfdk -c specfile=rpm/enpass-rust.spec build    # enpass-rust
+(cd sailfishos && sfdk build)                  # harbour-enpass
 ```
+
+The root `rpm/` has two specs, so `sfdk` has to be told which one to use there.
 
 RPMs go to `RPMS/`, or to `<output-prefix>/<target>/` if `output-prefix` is set
 in `sfdk config`. The version comes from the latest git tag, not from the spec.
@@ -99,17 +102,25 @@ In Qt Creator, open `sailfishos/harbour-enpass.pro`. It runs the same spec.
 
 ## Offline builds (OBS)
 
-OBS has no network, so the CLI spec unpacks `vendor-<version>.tar.xz`
-(`Source1`), points cargo at it, and builds with `--offline`. This part of the
-spec is only active where `%sailfishos_version` is defined, which is the case on
+OBS has no network, so both specs unpack `vendor-<version>.tar.xz`
+(`Source1`), point cargo at it, and build with `--offline`. This part of the
+specs is only active where `%sailfishos_version` is defined, which is the case on
 OBS but not in the SDK targets.
+
+Each RPM is its own OBS package, using the `tar_git` service on this repository.
+The package name selects the spec in `rpm/`, so they must be called exactly
+`enpass-rust` and `harbour-enpass`. Keep them in the same project, because the
+GUI needs the CLI package at install time.
 
 To release a version:
 
-1. Set `Version:` in `rpm/enpass-rust.spec` and commit.
-2. Push a tag with the same name. CI runs `cargo vendor` and uploads the tarball
-   to the GitHub release of that tag, which must exist.
-3. Let OBS build the tag.
+1. Create a GitHub release with a new tag, e.g. `0.3.1`. CI runs `cargo vendor`
+   on the tag and uploads the tarball to the release. If you push the tag first,
+   the upload fails until the release exists.
+2. Wait for `vendor-<tag>.tar.xz` to appear there.
+3. Let OBS build exactly that tag. `tar_git` takes the version from it, and the
+   specs download the tarball by version. Any later commit gets a suffix like
+   `+master.<date>`, for which there is no tarball.
 
 To create the tarball by hand:
 
@@ -122,10 +133,8 @@ To try the offline mode in the SDK, define the macro yourself, with `vendor/`
 present and the source replacement described below in `.cargo/config`:
 
 ```sh
-sfdk build -- --define 'sailfishos_version 50100'
+sfdk -c specfile=rpm/enpass-rust.spec build -- --define 'sailfishos_version 50100'
 ```
-
-The GUI spec has no offline mode.
 
 ## Changing dependencies
 
@@ -134,7 +143,7 @@ The GUI spec has no offline mode.
   packages link `lite/`, so both need what `lite/` needs, e.g.
   `BuildRequires: sqlcipher-devel`.
 - **Git dependency**: add a source replacement for it to the cargo config in the
-  `%prep` section of `rpm/enpass-rust.spec`, even if only the GUI uses it.
+  `%prep` section of both specs in `rpm/`, even if only the GUI uses it.
   `cargo vendor` prints the exact lines, for example:
 
   ```toml
@@ -149,6 +158,9 @@ The GUI spec has no offline mode.
   target, which is usually much older than the current stable.
 
 ## Troubleshooting
+
+**`Multiple RPM SPEC files found`**: `sfdk build` in the root needs
+`-c specfile=rpm/enpass-rust.spec`.
 
 **`cannot find -l<library>`**: a missing `BuildRequires`. It can stay hidden,
 because packages installed by other builds remain in the SDK snapshot. To check
