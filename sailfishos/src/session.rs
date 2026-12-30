@@ -71,8 +71,13 @@ impl Session {
                 let fields = dump
                     .into_iter()
                     .map(|kv| Field {
+                        // "SEED => 123456", or only the seed if it can't be decoded: never show it
+                        value: match (kv.key.as_str(), kv.value.split_once(" => ")) {
+                            ("totp", Some((_, code))) => code.to_string(),
+                            ("totp", None) => "unsupported".to_string(),
+                            _ => kv.value,
+                        },
                         key: kv.key,
-                        value: kv.value,
                     })
                     .collect();
                 self.fields.borrow_mut().reset_data(fields);

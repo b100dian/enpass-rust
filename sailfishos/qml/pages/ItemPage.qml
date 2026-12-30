@@ -16,9 +16,18 @@ Page {
             title: page.itemTitle
         }
 
-        delegate: DetailItem {
-            label: model.key
-            value: model.value
+        delegate: BackgroundItem {
+            height: detail.height
+            onClicked: {
+                Clipboard.text = model.value
+                Notices.show(qsTr("Copied %1").arg(model.key))
+            }
+
+            DetailItem {
+                id: detail
+                label: model.key
+                value: model.value
+            }
         }
 
         VerticalScrollDecorator { }

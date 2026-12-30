@@ -159,9 +159,12 @@ impl VaultCommand {
                         "totp" => match field.value.as_str() {
                             "" => "".to_string(),
                             _ => {
+                                // Seeds are often written in uppercase and in groups.
+                                let seed: String =
+                                    field.value.to_lowercase().split_whitespace().collect();
                                 let totp_key = base32::decode(
                                     base32::Alphabet::Rfc4648Lower { padding: false },
-                                    &field.value,
+                                    &seed,
                                 );
                                 match totp_key {
                                     Some(key) => {
