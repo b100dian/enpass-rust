@@ -1,7 +1,7 @@
 Name:       enpass-rust
 Summary:    Enpass-rust
-Version:    0.2.1
-Release:    1
+Version:    0.3.1
+Release:    2
 License:    LICENSE
 Source0:    %{name}-%{version}.tar.bz2
 Source1:    https://github.com/b100dian/enpass-rust/releases/download/%{version}/vendor-%{version}.tar.xz

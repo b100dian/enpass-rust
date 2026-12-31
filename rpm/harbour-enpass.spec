@@ -4,8 +4,8 @@ Name:       harbour-enpass
 # << macros
 
 Summary:    Enpass
-Version:    0.1
-Release:    1
+Version:    0.3.1
+Release:    2
 Group:      Qt/Qt
 License:    GPL-3.0
 Source0:    %{name}-%{version}.tar.bz2
@@ -19,8 +19,10 @@ BuildRequires:  sqlcipher-devel
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.3
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5Qml)
-BuildRequires:  rust >= 1.52.1+git1-1
-BuildRequires:  cargo >= 1.52.1+git1-1
+BuildRequires:  pkgconfig(Qt5Quick)
+BuildRequires:  pkgconfig(Qt5Gui)
+BuildRequires:  rust >= 1.75
+BuildRequires:  cargo >= 1.75
 BuildRequires:  rust-std-static
 BuildRequires:  desktop-file-utils
 
