@@ -21,6 +21,7 @@ BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
 BuildRequires:  pkgconfig(Qt5Gui)
+BuildRequires:  pkgconfig(Qt5Widgets)
 BuildRequires:  rust >= 1.75
 BuildRequires:  cargo >= 1.75
 BuildRequires:  rust-std-static
